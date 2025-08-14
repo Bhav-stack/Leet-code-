@@ -17,9 +17,18 @@ export const VALID_MODELS = [
     name: 'gemini_1.5_pro',
     display: 'Gemini 1.5 Pro (Latest)',
   },
+  {
+    model: 'llama-3.1-8b-instant',
+    name: 'groq_llama_3_1_8b_instant',
+    display: 'Groq Llama 3.1 8B (Free)',
+  },
 ]
 
 /**
  * Type of valid models that can be used in the application.
  */
-export type ValidModel = 'openai_3.5_turbo' | 'openai_4o' | 'gemini_1.5_pro'
+export type ValidModel =
+  | 'openai_3.5_turbo'
+  | 'openai_4o'
+  | 'gemini_1.5_pro'
+  | 'groq_llama_3_1_8b_instant'

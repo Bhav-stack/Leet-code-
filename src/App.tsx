@@ -17,9 +17,11 @@ import {
 import { VALID_MODELS, type ValidModel } from './constants/valid_modals'
 import { HideApiKey } from '@/components/ui/input'
 import { useChromeStorage } from './hooks/useChromeStorage'
+import { env } from '@/config/env'
 
 const Popup: React.FC = () => {
   const [apikey, setApikey] = React.useState<string | null>(null)
+  const [isEnvKey, setIsEnvKey] = React.useState<boolean>(false)
   const [model, setModel] = React.useState<ValidModel | null>(null)
   const [isLoaded, setIsLoaded] = React.useState<boolean>(false)
 
@@ -61,9 +63,16 @@ const Popup: React.FC = () => {
 
       const { selectModel, getKeyModel } = useChromeStorage()
 
-      setModel(await selectModel())
-      setSelectedModel(await selectModel())
-      setApikey((await getKeyModel(await selectModel())).apiKey)
+      const selectedModel = await selectModel() || env.DEFAULT_MODEL as ValidModel
+      setModel(selectedModel)
+      setSelectedModel(selectedModel)
+      
+      const storedApiKey = (await getKeyModel(selectedModel)).apiKey
+      // Use environment variable as fallback if no stored API key
+      const fallbackApiKey = env.getApiKeyForModel(selectedModel)
+      const effective = storedApiKey || fallbackApiKey
+      setApikey(effective)
+      setIsEnvKey(!storedApiKey && !!fallbackApiKey)
 
       setIsLoaded(true)
     }
@@ -77,7 +86,11 @@ const Popup: React.FC = () => {
       setSelectModel(v)
       setModel(v)
       setSelectedModel(v)
-      setApikey((await getKeyModel(await selectModel())).apiKey)
+      const newlySelected = await selectModel()
+      const stored = (await getKeyModel(newlySelected)).apiKey
+      const envKey = env.getApiKeyForModel(newlySelected)
+      setApikey(stored || envKey)
+      setIsEnvKey(!stored && !!envKey)
     }
   }
 
@@ -135,14 +148,25 @@ const Popup: React.FC = () => {
             <div className="space-y-2">
               <label htmlFor="text" className="text-xs text-muted-foreground">
                 API Key {model ? `for ${model}` : ''}
+                {isEnvKey ? ' (using .env)' : ''}
               </label>
               <HideApiKey
                 value={apikey || ''}
                 onChange={(e) => setApikey(e.target.value)}
-                placeholder="Enter OpenAI API Key"
+                placeholder={
+                  model?.includes('groq')
+                    ? 'Enter Groq API Key (gsk_...)'
+                    : model?.includes('gemini')
+                    ? 'Enter Gemini API Key'
+                    : 'Enter OpenAI API Key'
+                }
                 disabled={!model}
-                required
+                readOnly={false}
+                required={!isEnvKey}
               />
+              {isEnvKey && (
+                <p className="text-xs text-muted-foreground">Using API key from .env. You can override it by typing a new key and clicking save.</p>
+              )}
             </div>
             <Button disabled={isloading} type="submit" className="w-full mt-2">
               save API Key

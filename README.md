@@ -1,6 +1,57 @@
-# React + TypeScript + Vite
+# LeetCode Whisper Chrome Extension
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Chrome extension that provides AI-driven hints for LeetCode problems. Get step-by-step help to boost your problem-solving skills effectively.
+
+## Setup
+
+### 1. Environment Variables
+
+Copy the example environment file and add your API keys:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and add your API keys:
+
+```env
+# OpenAI API Key (get from https://platform.openai.com/api-keys)
+VITE_OPENAI_API_KEY=your_openai_api_key_here
+
+# Google Gemini API Key (get from https://aistudio.google.com/app/apikey)
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
+
+# Default model (optional)
+VITE_DEFAULT_MODEL=openai_3.5_turbo
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Development
+
+```bash
+npm run dev
+```
+
+### 4. Build for Production
+
+```bash
+npm run build
+```
+
+## Features
+
+- AI-powered hints for LeetCode problems
+- Support for OpenAI (GPT-3.5, GPT-4) and Google Gemini models
+- Per-problem chat history with IndexedDB
+- Clean, modern UI with Tailwind CSS
+- Environment variable support for secure API key management
+
+## Tech Stack
 
 Currently, two official plugins are available:
 

@@ -22,7 +22,7 @@ const SupportedLanguages = [
   'rust',
   'scala',
   'sql',
-  'Swift',
+  'swift',
   'typescript',
   'tsx',
 ] as const
